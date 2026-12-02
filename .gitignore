@@ -1,0 +1,26 @@
+# Build & tooling artifacts
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Android generated artifacts
+android/.gradle/
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Environment secrets
+.env
+.env.*
