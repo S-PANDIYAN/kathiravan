@@ -1,9 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 
-/// Application entry point for Kathiravan.
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const KathiravanApp());
+  const options = FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+  );
+  FirebaseAuth? auth;
+  if ([options.apiKey,options.appId,options.messagingSenderId,options.projectId].every((s)=>s.isNotEmpty)) {
+    try {
+      await Firebase.initializeApp(options:options);
+      final instance=FirebaseAuth.instance;
+      if(kDebugMode && options.projectId=='demo-kathiravan') {
+        await instance.useAuthEmulator('127.0.0.1',9099,automaticHostMapping:false);
+      }
+      auth=instance;
+    } on FirebaseException catch(error){
+      debugPrint('Firebase unavailable: ${error.code}');
+    }
+  }
+  runApp(KathiravanApp(auth:auth));
 }

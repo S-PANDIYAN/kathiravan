@@ -9,6 +9,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  firebase_core: ^4.0.0
+  firebase_auth: ^6.0.0
+  flutter_secure_storage: ^10.0.0
+  flutter_tts: ^4.2.3
+  url_launcher: ^6.3.2
+  image_picker: ^1.2.0
+  speech_to_text: ^7.3.0
+  http: ^1.5.0
 
 dev_dependencies:
   flutter_test:
@@ -17,18 +26,19 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Uncomment asset directories as files are added:
-  # assets:
-  #   - assets/images/
-  #   - assets/icons/
-  #   - assets/audio/
-  # fonts:
-  #   - family: AnekTamil
-  #     fonts:
-  #       - asset: assets/fonts/AnekTamil-Regular.ttf
-  #   - family: Outfit
-  #     fonts:
-  #       - asset: assets/fonts/Outfit-Regular.ttf
-  #   - family: PlusJakartaSans
-  #     fonts:
-  #       - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+  assets:
+    - assets/images/tractor.png
+    - assets/images/portrait.png
+    - assets/fonts/plusjakartasans-OFL.txt
+    - assets/fonts/outfit-OFL.txt
+    - assets/fonts/notosanstamil-OFL.txt
+  fonts:
+    - family: Jakarta
+      fonts:
+        - asset: assets/fonts/Jakarta.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf
+    - family: Tamil
+      fonts:
+        - asset: assets/fonts/Tamil.ttf

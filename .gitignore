@@ -24,3 +24,11 @@ android/**/GeneratedPluginRegistrant.java
 # Environment secrets
 .env
 .env.*
+backend/.venv/
+backend/.pytest_cache/
+__pycache__/
+
+# Firebase Emulator Suite logs
+/firebase-debug*.log
+/firestore-debug*.log
+/ui-debug*.log
