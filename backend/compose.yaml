@@ -1,0 +1,11 @@
+name: kathiravan-dev
+services:
+  api:
+    build: .
+    environment:
+      - FIREBASE_PROJECT_ID
+      - GOOGLE_CLOUD_PROJECT
+      - FIRESTORE_EMULATOR_HOST
+      - FIREBASE_AUTH_EMULATOR_HOST
+    ports:
+      - "127.0.0.1:8000:8000"
