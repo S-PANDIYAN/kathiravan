@@ -40,7 +40,7 @@ class _SessionState extends State<_Session> {
       final user = snapshot.data;
       if (!guest && user == null) {
         return LoginPage(
-          firebaseEnabled: widget.auth != null,
+          auth: widget.auth,
           tamil:tamil,
           onLanguage:(value)=>setState(()=>tamil=value),
           onGuest:()=>setState(()=>guest=true),

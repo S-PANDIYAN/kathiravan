@@ -10,12 +10,13 @@ class LoginPage extends StatefulWidget {
   const LoginPage(
       {super.key,
       required this.onGuest,
-      required this.firebaseEnabled,
+      required this.auth,
       required this.onLanguage,
       required this.tamil});
 
   final VoidCallback onGuest;
-  final bool firebaseEnabled;
+  final FirebaseAuth? auth;
+  bool get firebaseEnabled => auth != null;
   final ValueChanged<bool> onLanguage;
   final bool tamil;
 
@@ -133,7 +134,7 @@ class _LoginPageState extends State<LoginPage> {
       message = null;
     });
     try {
-      final auth = FirebaseAuth.instance;
+      final auth = widget.auth!;
       final address = email.text.trim();
       if (automatic != null) {
         await auth.signInWithCredential(automatic);
@@ -342,13 +343,14 @@ class _LoginPageState extends State<LoginPage> {
               : Text(action)),
       if (login) ...[
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-            onPressed: enabled ? () => switchTo(_Step.phone) : null,
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 50),
-                side: const BorderSide(color: AppColors.seaFoam)),
-            icon: const Icon(Icons.phone_android_rounded, size: 20),
-            label: Text(tr('Use phone OTP', 'கைபேசி OTP மூலம் உள்நுழைக'))),
+        if (const bool.fromEnvironment('ENABLE_PHONE_AUTH'))
+          OutlinedButton.icon(
+              onPressed: enabled ? () => switchTo(_Step.phone) : null,
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 50),
+                  side: const BorderSide(color: AppColors.seaFoam)),
+              icon: const Icon(Icons.phone_android_rounded, size: 20),
+              label: Text(tr('Use phone OTP', 'கைபேசி OTP மூலம் உள்நுழைக'))),
         Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,

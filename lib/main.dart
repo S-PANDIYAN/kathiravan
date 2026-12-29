@@ -14,17 +14,29 @@ Future<void> main() async {
     projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
   );
   FirebaseAuth? auth;
-  if ([options.apiKey,options.appId,options.messagingSenderId,options.projectId].every((s)=>s.isNotEmpty)) {
+  final explicit = [
+    options.apiKey,
+    options.appId,
+    options.messagingSenderId,
+    options.projectId
+  ];
+  if (explicit.every((s) => s.isEmpty) || explicit.every((s) => s.isNotEmpty)) {
     try {
-      await Firebase.initializeApp(options:options);
-      final instance=FirebaseAuth.instance;
-      if(kDebugMode && options.projectId=='demo-kathiravan') {
-        await instance.useAuthEmulator('127.0.0.1',9099,automaticHostMapping:false);
+      final app = explicit.first.isEmpty
+          ? await Firebase.initializeApp()
+          : await Firebase.initializeApp(name: 'configured', options: options);
+      final instance = FirebaseAuth.instanceFor(app: app);
+      if (kDebugMode && options.projectId == 'demo-kathiravan') {
+        await instance.useAuthEmulator('127.0.0.1', 9099,
+            automaticHostMapping: false);
       }
-      auth=instance;
-    } on FirebaseException catch(error){
+      auth = instance;
+    } on FirebaseException catch (error) {
       debugPrint('Firebase unavailable: ${error.code}');
+    } on Exception {
+      debugPrint(
+          'Firebase configuration unavailable. Guest access remains enabled.');
     }
   }
-  runApp(KathiravanApp(auth:auth));
+  runApp(KathiravanApp(auth: auth));
 }

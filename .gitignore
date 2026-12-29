@@ -15,6 +15,7 @@ Thumbs.db
 # Android generated artifacts
 android/.gradle/
 android/local.properties
+android/app/google-services.json
 android/**/GeneratedPluginRegistrant.java
 *.apk
 *.aab

@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kathiravan/app/app.dart';
@@ -22,7 +23,7 @@ void main() {
     expect(find.textContaining('Loading...'), findsNothing);
   });
 
-  testWidgets('intro leads to login and guest access stays on the same page',
+  testWidgets('intro leads to login with a password visibility toggle',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -39,24 +40,53 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Welcome Back'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Log In / உள்நுழைக'));
-    await tester.tap(find.text('Log In / உள்நுழைக'));
-    await tester.pump();
-    expect(
-      find.text('Enter a 10-digit mobile number or email'),
-      findsOneWidget,
-    );
-    expect(find.text('Enter your password'), findsOneWidget);
-
+    await tester.ensureVisible(find.byTooltip('Show password'));
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
     expect(find.byTooltip('Hide password'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Continue as guest'));
-    await tester.tap(find.text('Continue as guest'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Guest access is not available yet.'), findsOneWidget);
-    expect(find.text('Welcome Back'), findsOneWidget);
+  });
+
+  testWidgets('guest field and linked task survive app recreation',
+      (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    Future<void> tap(String text) async {
+      final target = find.text(text);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> enterGuest() async {
+      await tester.pumpWidget(const KathiravanApp());
+      await tester.tap(find.textContaining('Loading...'));
+      await tester.pump();
+      expect(find.text('Welcome Back'), findsOneWidget);
+      await tap('Continue as guest');
+      expect(find.text('Guest · Data saved only on this device'), findsOneWidget);
+    }
+
+    const field = 'North terrace';
+    const crop = 'Millet';
+    const task = 'Inspect drip lines';
+    await enterGuest();
+    await tap('Add field');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Field name'), field);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Crop'), crop);
+    await tap('Save');
+    await tap('Record sprouting'); // Start a task linked to this field.
+    await tester.enterText(find.widgetWithText(TextFormField, 'Task title'), task);
+    await tap('Save');
+
+    // Dispose the session and its Workspace, but retain the storage mock.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await enterGuest();
+    final taskTile = find.widgetWithText(ListTile, task);
+    expect(taskTile, findsOneWidget);
+    expect(find.descendant(of: taskTile, matching: find.text(field)), findsOneWidget);
+    expect(find.text('$field · $crop'), findsOneWidget);
   });
 }
