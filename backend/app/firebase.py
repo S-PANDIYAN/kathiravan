@@ -52,7 +52,8 @@ def current_uid(
     except Exception as exc:
         raise HTTPException(503, "Authentication unavailable") from exc
     try:
-        uid = auth.verify_id_token(token.credentials, app=app).get("uid")
+        # A freshly issued token can be a few seconds ahead of the API host.
+        uid = auth.verify_id_token(token.credentials, app=app, clock_skew_seconds=5).get("uid")
     except (auth.InvalidIdTokenError, ValueError) as exc:
         raise unauthorized from exc
     except Exception as exc:

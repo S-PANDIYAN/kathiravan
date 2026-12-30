@@ -41,7 +41,7 @@ def test_requires_id_token(method, monkeypatch):
     response = client.request(method, URL, headers={"Authorization": "Bearer invalid"})
     assert response.status_code == 401
     assert "private" not in response.text
-    verify.assert_called_once_with("invalid", app=None)
+    verify.assert_called_once_with("invalid", app=None, clock_skew_seconds=5)
 
 
 @pytest.fixture
@@ -49,7 +49,7 @@ def authorized(monkeypatch):
     db = MagicMock()
     monkeypatch.setattr(workspace, "database", lambda: db)
     monkeypatch.setattr(firebase, "admin_app", lambda: None)
-    monkeypatch.setattr(firebase.auth, "verify_id_token", lambda token, app: {"uid": "a/b"})
+    monkeypatch.setattr(firebase.auth, "verify_id_token", MagicMock(return_value={"uid": "a/b"}))
     with TestClient(main.app, headers={"Authorization": "Bearer valid"}) as session:
         yield session, db
 

@@ -52,3 +52,6 @@ def test_live_email_accounts_and_workspace_isolation():
             assert result.status_code == 200
         for headers, label in ((first, "field A"), (second, "field B")):
             assert client.get("/v1/workspace", headers=headers).json() == {"revision": 1, "data": {"field": label}}
+        stale = {"revision": 0, "data": {"field": "outdated local copy"}}
+        assert client.put("/v1/workspace", headers=first, json=stale).status_code == 409
+        assert client.get("/v1/workspace", headers=first).json() == {"revision": 1, "data": {"field": "field A"}}

@@ -33,3 +33,5 @@ __pycache__/
 /firebase-debug*.log
 /firestore-debug*.log
 /ui-debug*.log
+# Widget Preview related
+.widget_preview/
